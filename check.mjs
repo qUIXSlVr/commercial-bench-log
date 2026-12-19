@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {checks,summarize,record} from './public/model.mjs';
+const outcomes=value=>Object.fromEntries(checks.map(k=>[k,value]));
+const sample={unit:' X ',operator:'Demo',procedure:'QA',revision:'1',kind:'Qualification',notes:'sample'};
+assert.equal(summarize(outcomes('Not recorded')),'Incomplete');
+assert.equal(summarize(outcomes('Not applicable')),'No results recorded');
+assert.equal(summarize(outcomes('Pass')),'All recorded checks passed');
+assert.equal(summarize({...outcomes('Not recorded'),Electrical:'Fail'}),'Needs review');
+assert.throws(()=>record({...sample,procedure:''},outcomes('Pass'),'1','now'));
+assert.throws(()=>record({...sample,notes:''},outcomes('Fail'),'1','now'));
+assert.throws(()=>record(sample,outcomes('invalid'),'1','now'));
+const item=record(sample,outcomes('Not recorded'),'1','now');
+assert.equal(JSON.parse(JSON.stringify(item)).unit,'X');
+console.log('8 QA record checks passed');

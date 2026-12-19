@@ -1,0 +1,6 @@
+dist/
+.env*
+*.sqlite*
+bench-log-records*.json
+
+.openai/hosting.json
